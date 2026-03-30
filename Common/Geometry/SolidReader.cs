@@ -146,6 +146,25 @@ public abstract class SolidReader<TSolid, TMaterial> : SolidReader
             vbArrays[i] = new SolidMeshVertex[vbCounts[i]];
         }
 
+        // Extend arrays if needed to accommodate max vertex indices
+        if (vertexBuffersCount > 1)
+        {
+            foreach (var t in Solid.Materials)
+            {
+                if (t.Indices.Any())
+                {
+                    var vbIndex = t.VertexSetIndex;
+                    var maxIndex = (int)t.Indices.Max();
+                    if (maxIndex >= vbArrays[vbIndex].Length)
+                    {
+                        var newArray = new SolidMeshVertex[maxIndex + 1];
+                        Array.Copy(vbArrays[vbIndex], newArray, vbArrays[vbIndex].Length);
+                        vbArrays[vbIndex] = newArray;
+                    }
+                }
+            }
+        }
+
         // Reading vertices from buffers...
         foreach (var solidObjectMaterial in Solid.Materials)
         {
